@@ -302,18 +302,23 @@ function genDecimalQuestion(diff) {
     const t = randInt(1, 9);
     const h = randInt(1, 9);
     const num = `${w}.${t}${h}`;
+    const askH = diff !== 'easy' && Math.random() < 0.5;
+    const targetName = askH ? 'hundredths' : 'tenths';
+    const targetDigit = askH ? h : t;
+    const opts = [...new Set([String(t), String(h), String(w % 10), String((targetDigit + 2) % 10)])];
+    while (opts.length < 4) opts.push(String((targetDigit + opts.length + 1) % 10));
     return {
       topic: 'decimals',
       format: 'mcq',
-      prompt: `In <strong>${num}</strong>, which digit is in the <strong>tenths</strong> place?`,
+      prompt: `In <strong>${num}</strong>, which digit is in the <strong>${targetName}</strong> place?`,
       svg: '',
-      answer: String(t),
+      answer: String(targetDigit),
       unit: '',
-      options: shuffle([...new Set([String(t), String(h), String(w % 10), String((t + 2) % 10)])]).slice(0, 4).length === 4
-        ? shuffle([...new Set([String(t), String(h), String(w % 10), String((t + 2) % 10)])]).slice(0, 4)
-        : buildNumericOptions(t, [1, 2]),
-      hint: 'Tenths is the FIRST digit to the right of the decimal point.',
-      steps: `In <strong>${num}</strong>:<br>• <strong>${t}</strong> is 1st after the dot → <strong>Tenths</strong> (${t}/10)<br>• ${h} is 2nd after the dot → Hundredths (${h}/100).`
+      options: shuffle(opts.slice(0, 4)),
+      hint: askH
+        ? 'Hundredths is the SECOND digit to the right of the decimal point.'
+        : 'Tenths is the FIRST digit to the right of the decimal point.',
+      steps: `In <strong>${num}</strong>:<br>• ${t} is 1st after the dot → Tenths (${t}/10)<br>• ${h} is 2nd after the dot → Hundredths (${h}/100)<br>Answer: <strong>${targetDigit}</strong>.`
     };
   }
 
@@ -422,21 +427,27 @@ function genDecimalQuestion(diff) {
 
   if (mode === 'addDec' || mode === 'subDec') {
     const isAdd = mode === 'addDec';
-    let a = Number(`${randInt(2, 9)}.${randInt(1, 8)}`);
-    let b = Number(`${randInt(1, 5)}.${randInt(1, 8)}`);
+    const useHundredths = diff === 'challenge' || (diff === 'medium' && Math.random() < 0.5);
+    let a = useHundredths
+      ? Number(`${randInt(2, 9)}.${randInt(1, 8)}${randInt(1, 9)}`)
+      : Number(`${randInt(2, 9)}.${randInt(1, 8)}`);
+    let b = useHundredths
+      ? Number(`${randInt(1, 5)}.${randInt(1, 8)}${randInt(1, 9)}`)
+      : Number(`${randInt(1, 5)}.${randInt(1, 8)}`);
     if (!isAdd && b > a) [a, b] = [b, a];
+    const places = useHundredths ? 2 : 1;
     const res = isAdd ? a + b : a - b;
     const ans = roundClean(res);
     return {
       topic: 'decimals',
       format: asMcq ? 'mcq' : 'blank',
-      prompt: `Solve: <strong>${a.toFixed(1)} ${isAdd ? '+' : '−'} ${b.toFixed(1)}</strong> = ?`,
+      prompt: `Solve: <strong>${a.toFixed(places)} ${isAdd ? '+' : '−'} ${b.toFixed(places)}</strong> = ?`,
       svg: '',
       answer: ans,
       unit: '',
-      options: buildNumericOptions(res, [0.1, 0.2, 1]),
-      hint: 'Line up the decimal points straight under each other before calculating!',
-      steps: `Line up the dots:<br><code>${a.toFixed(1)} ${isAdd ? '+' : '−'} ${b.toFixed(1)}</code> = <strong>${ans}</strong>.`
+      options: buildNumericOptions(res, useHundredths ? [0.01, 0.05, 0.1, 1] : [0.1, 0.2, 1]),
+      hint: 'Line up the decimal points straight under each other (ones, tenths, hundredths) before calculating!',
+      steps: `Line up the dots:<br><code>${a.toFixed(places)} ${isAdd ? '+' : '−'} ${b.toFixed(places)}</code> = <strong>${ans}</strong>.`
     };
   }
 
@@ -821,7 +832,8 @@ function switchView(view) {
     document.getElementById('quizCard').classList.remove('hidden');
     document.getElementById('quizResultCard').classList.add('hidden');
     document.getElementById('quizTopicBadge').textContent = '🎲 Mixed Quiz';
-    document.getElementById('quizDiffBadge').textContent = quiz.diff;
+    document.getElementById('quizDiffBadge').textContent = DIFF_LABELS[quiz.diff] || quiz.diff;
+    syncQuizDiffChips();
     renderCurrentQuestion();
   }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -936,13 +948,29 @@ function playAgainSameSettings() {
   startQuizFromHome(quiz.isRetry ? 'mixed' : quiz.topic, quiz.isRetry ? homeDiff : quiz.diff, homeCount);
 }
 
+const DIFF_LABELS = { easy: 'Easy', medium: 'Moderate', challenge: 'Hard' };
+
+function syncQuizDiffChips() {
+  document.querySelectorAll('#quizDiffSwitcher .qdiff-chip').forEach(b => {
+    b.classList.toggle('active', b.dataset.qdiff === quiz.diff);
+  });
+}
+
+function switchQuizDiff(newDiff) {
+  homeDiff = newDiff;
+  document.querySelectorAll('#homeDiffChips .chip').forEach(x => x.classList.toggle('active', x.dataset.diff === newDiff));
+  const topic = quiz.isRetry ? 'mixed' : (quiz.topic || 'mixed');
+  startQuizFromHome(topic, newDiff, homeCount);
+}
+
 function showQuizScreen() {
   switchView('quiz');
   document.getElementById('quizCard').classList.remove('hidden');
   document.getElementById('quizResultCard').classList.add('hidden');
   const labelMap = { decimals: '🔢 Decimals', measurements: '📏 Measurements', perimeter: '📐 Perimeter', mixed: '🎲 Mixed Quiz' };
   document.getElementById('quizTopicBadge').textContent = labelMap[quiz.topic] || quiz.topic;
-  document.getElementById('quizDiffBadge').textContent = quiz.diff;
+  document.getElementById('quizDiffBadge').textContent = DIFF_LABELS[quiz.diff] || quiz.diff;
+  syncQuizDiffChips();
   renderCurrentQuestion();
 }
 
@@ -1352,7 +1380,7 @@ function generateWorksheet() {
       <h2>🧮 Class 4 Maths Practice Worksheet — ${topicTitle}</h2>
       <div class="ws-meta-line">
         <span>Name: <u>&nbsp;${state.kidName || DEFAULT_KID_NAME}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
-        <span>Level: ${diff.toUpperCase()}</span>
+        <span>Level: ${(DIFF_LABELS[diff] || diff).toUpperCase()}</span>
         <span>Date: ${today}</span>
         <span>Score: <strong id="wsScoreVal">_____</strong> / ${count}</span>
       </div>
@@ -1456,7 +1484,7 @@ function renderProgress() {
 
   const tb = document.getElementById('histTableBody');
   tb.innerHTML = state.history.length
-    ? state.history.map(h => `<tr><td>${h.date}</td><td>${h.name}</td><td>${h.topic}</td><td style="text-transform:capitalize;">${h.diff}</td><td><strong>${h.score}</strong></td><td>${h.pct}%</td></tr>`).join('')
+    ? state.history.map(h => `<tr><td>${h.date}</td><td>${h.name}</td><td>${h.topic}</td><td>${DIFF_LABELS[h.diff] || h.diff}</td><td><strong>${h.score}</strong></td><td>${h.pct}%</td></tr>`).join('')
     : `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:18px;">No quizzes played yet — jump into a Quick Quiz!</td></tr>`;
 }
 
@@ -1473,11 +1501,17 @@ function clearProgressConfirm() {
 // ───────────────────── INIT & EVENT WIRING ─────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   // Home chips
+  function updateQuickQuizBtnLabel() {
+    const btn = document.getElementById('homeQuickQuizBtn');
+    if (btn) btn.textContent = `🚀 Quick ${homeCount}-Q ${DIFF_LABELS[homeDiff] || homeDiff} Quiz`;
+  }
+  updateQuickQuizBtnLabel();
   document.querySelectorAll('#homeDiffChips .chip').forEach(c => {
     c.addEventListener('click', () => {
       document.querySelectorAll('#homeDiffChips .chip').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
       homeDiff = c.dataset.diff;
+      updateQuickQuizBtnLabel();
     });
   });
   document.querySelectorAll('#homeCountChips .chip').forEach(c => {
@@ -1485,6 +1519,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('#homeCountChips .chip').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
       homeCount = Number(c.dataset.count);
+      updateQuickQuizBtnLabel();
     });
   });
 

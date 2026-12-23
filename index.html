@@ -91,8 +91,8 @@
           <h1 id="heroGreeting">Hi Vidvaan! Ready to play with Maths? 🎉</h1>
           <p>Fresh random questions every single time! Explore playful visual labs, test yourself without hints first, and learn step-by-step after checking your answer.</p>
           <div class="hero-cta-row">
-            <button type="button" class="btn btn-sun btn-lg" onclick="startQuizFromHome('mixed', 'easy', 10)">
-              🚀 Quick 10-Q Mixed Quiz
+            <button type="button" class="btn btn-sun btn-lg" id="homeQuickQuizBtn" onclick="launchTopic('mixed')">
+              🚀 Quick Mixed Quiz
             </button>
             <button type="button" class="btn btn-white btn-lg" onclick="switchView('learn')">
               🧪 Open Learn Lab
@@ -113,8 +113,8 @@
           <span class="setup-label">Level:</span>
           <div class="chip-row" id="homeDiffChips">
             <button type="button" class="chip active" data-diff="easy">😊 Easy</button>
-            <button type="button" class="chip" data-diff="medium">😎 Medium</button>
-            <button type="button" class="chip" data-diff="challenge">🧠 Challenge</button>
+            <button type="button" class="chip" data-diff="medium">😎 Moderate</button>
+            <button type="button" class="chip" data-diff="challenge">🧠 Hard</button>
           </div>
         </div>
         <div class="setup-group">
@@ -368,7 +368,12 @@
       <div class="quiz-topbar card">
         <div class="quiz-meta-left">
           <span class="badge-topic" id="quizTopicBadge">Mixed Quiz</span>
-          <span class="badge-diff" id="quizDiffBadge">Easy</span>
+          <div class="chip-row" id="quizDiffSwitcher">
+            <button type="button" class="chip qdiff-chip" data-qdiff="easy" onclick="switchQuizDiff('easy')">Easy</button>
+            <button type="button" class="chip qdiff-chip" data-qdiff="medium" onclick="switchQuizDiff('medium')">Moderate</button>
+            <button type="button" class="chip qdiff-chip" data-qdiff="challenge" onclick="switchQuizDiff('challenge')">Hard</button>
+          </div>
+          <span class="badge-diff hidden" id="quizDiffBadge">Easy</span>
         </div>
         <div class="quiz-progress-wrap">
           <div class="quiz-prog-track"><div class="quiz-prog-fill" id="quizProgFill"></div></div>
@@ -442,8 +447,8 @@
           </select>
           <select id="wsDiff" class="big-select">
             <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="challenge">Challenge</option>
+            <option value="medium">Moderate</option>
+            <option value="challenge">Hard</option>
           </select>
           <select id="wsCount" class="big-select">
             <option value="10">10 Questions</option>

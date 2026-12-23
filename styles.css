@@ -573,6 +573,7 @@ code {
 }
 .badge-topic { background: #e0f2fe; color: #075985; }
 .badge-diff { background: #fef3c7; color: #92400e; text-transform: capitalize; }
+.qdiff-chip { padding: 4px 10px; font-size: 12px; }
 .quiz-progress-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; max-width: 360px; font-weight: 800; font-size: 13px; color: var(--muted); }
 .quiz-prog-track { flex: 1; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
 .quiz-prog-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #10b981); width: 0%; transition: width 0.25s ease; }
