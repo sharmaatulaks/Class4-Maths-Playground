@@ -730,17 +730,59 @@ code {
 .ws-meta-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13.5px; font-weight: 700; }
 .ws-q {
   border-bottom: 1px dashed #cbd5e1;
-  padding: 10px 0;
+  padding: 12px 10px;
+  border-radius: 10px;
   break-inside: avoid;
   page-break-inside: avoid;
 }
+.ws-q.ws-correct { background: #ecfdf5; border-bottom-color: #6ee7b7; }
+.ws-q.ws-wrong { background: #fff1f2; border-bottom-color: #fda4af; }
 .ws-q-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
 .ws-q-txt { flex: 1; font-size: 14px; font-weight: 700; color: var(--ink); min-width: 240px; }
-.ws-ans-line { min-width: 150px; border-bottom: 1.5px solid #475569; height: 22px; font-size: 12px; color: #64748b; }
+.ws-ans-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.ws-input {
+  width: 118px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid #93c5fd;
+  background: #f8fafc;
+  color: var(--navy);
+  text-align: center;
+}
+.ws-input:disabled { background: #fff; opacity: 0.9; }
+.ws-unit { font-weight: 800; color: var(--muted); font-size: 13.5px; }
+.ws-mark { font-size: 18px; min-width: 22px; text-align: center; }
+.ws-fb {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.ws-result-banner {
+  background: linear-gradient(135deg, #d1fae5, #bae6fd);
+  border: 2px solid #10b981;
+  color: #064e3b;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 800;
+  font-size: 15px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.ws-submit-bar { text-align: center; padding: 18px 0 6px; }
 .ws-svg { margin-top: 6px; }
 .ws-key { page-break-before: always; break-before: page; padding-top: 14px; }
 .ws-key h3 { color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; }
 .ws-key-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 12.5px; }
+@media print {
+  .ws-input { border: none; border-bottom: 1.5px solid #475569; border-radius: 0; background: transparent; padding: 2px 4px; }
+}
 
 /* Welcome Modal */
 .modal-backdrop {

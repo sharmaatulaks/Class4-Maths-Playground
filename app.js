@@ -1318,25 +1318,34 @@ function animateBorderWalk() {
   playTone('ok');
 }
 
-// ───────────────────── PRINTABLE WORKSHEET ─────────────────────
+// ───────────────────── PRINTABLE / INTERACTIVE WORKSHEET ─────────────────────
+let currentWsQuestions = [];
+let wsSubmitted = false;
+
 function generateWorksheet() {
   const topic = document.getElementById('wsTopic').value;
   const diff = document.getElementById('wsDiff').value;
   const count = Number(document.getElementById('wsCount').value);
-  const qs = generateQuestionSet(topic, diff, count);
+  currentWsQuestions = generateQuestionSet(topic, diff, count);
+  wsSubmitted = false;
   const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   const topicTitle = topic === 'mixed' ? 'Mixed (Decimals, Measurements & Perimeter)' : topic.charAt(0).toUpperCase() + topic.slice(1);
 
-  const itemsHtml = qs.map((q, i) => `
-    <div class="ws-q">
+  const itemsHtml = currentWsQuestions.map((q, i) => `
+    <div class="ws-q" id="wsQ${i}">
       <div class="ws-q-row">
         <div class="ws-q-txt">${i + 1}. ${q.prompt}</div>
-        <div class="ws-ans-line">Ans: ____________ ${q.unit || ''}</div>
+        <div class="ws-ans-wrap">
+          <input type="text" class="ws-input" id="wsInp${i}" inputmode="decimal" placeholder="Answer..." autocomplete="off" />
+          ${q.unit ? `<span class="ws-unit">${q.unit}</span>` : ''}
+          <span class="ws-mark" id="wsMark${i}"></span>
+        </div>
       </div>
       ${q.svg ? `<div class="ws-svg">${q.svg}</div>` : ''}
+      <div class="ws-fb hidden" id="wsFb${i}"></div>
     </div>`).join('');
 
-  const keyHtml = qs.map((q, i) => `<div><strong>${i + 1}.</strong> ${q.answer}${q.unit ? ' ' + q.unit : ''} <span style="color:#64748b;">(${q.hint})</span></div>`).join('');
+  const keyHtml = currentWsQuestions.map((q, i) => `<div><strong>${i + 1}.</strong> ${q.answer}${q.unit ? ' ' + q.unit : ''} <span style="color:#64748b;">(${q.hint})</span></div>`).join('');
 
   document.getElementById('worksheetSheet').innerHTML = `
     <div class="ws-head">
@@ -1345,14 +1354,69 @@ function generateWorksheet() {
         <span>Name: <u>&nbsp;${state.kidName || DEFAULT_KID_NAME}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
         <span>Level: ${diff.toUpperCase()}</span>
         <span>Date: ${today}</span>
-        <span>Score: _____ / ${count}</span>
+        <span>Score: <strong id="wsScoreVal">_____</strong> / ${count}</span>
       </div>
     </div>
+    <div id="wsResultBanner" class="ws-result-banner hidden no-print"></div>
     ${itemsHtml}
-    <div class="ws-key">
-      <h3>✅ Answer Key &amp; Rules (For Parents / Teachers)</h3>
+    <div class="ws-submit-bar no-print" id="wsSubmitBar">
+      <button type="button" class="btn btn-primary btn-lg" onclick="submitWorksheet()">✅ Submit Worksheet &amp; Show Answers</button>
+    </div>
+    <div class="ws-key hidden" id="wsKeySection">
+      <h3>✅ Answer Key &amp; Rules</h3>
       <div class="ws-key-grid">${keyHtml}</div>
     </div>`;
+}
+
+function submitWorksheet() {
+  if (wsSubmitted || !currentWsQuestions.length) return;
+  wsSubmitted = true;
+  let score = 0;
+
+  currentWsQuestions.forEach((q, i) => {
+    const inp = document.getElementById(`wsInp${i}`);
+    const mark = document.getElementById(`wsMark${i}`);
+    const fb = document.getElementById(`wsFb${i}`);
+    const box = document.getElementById(`wsQ${i}`);
+    const val = inp ? inp.value.trim() : '';
+    const ok = answersMatch(val, q.answer);
+
+    if (inp) inp.disabled = true;
+    if (ok) {
+      score++;
+      if (box) box.classList.add('ws-correct');
+      if (mark) mark.textContent = '✅';
+      if (fb) fb.innerHTML = `<strong>✅ Correct!</strong> 💡 <em>Hint:</em> ${q.hint}`;
+    } else {
+      if (box) box.classList.add('ws-wrong');
+      if (mark) mark.textContent = '❌';
+      if (fb) fb.innerHTML = `<strong>Answer: ${q.answer}${q.unit ? ' ' + q.unit : ''}</strong> &bull; 💡 <em>Hint:</em> ${q.hint}<br>${q.steps}`;
+    }
+    if (fb) fb.classList.remove('hidden');
+  });
+
+  const total = currentWsQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  const name = state.kidName || DEFAULT_KID_NAME;
+
+  const scoreEl = document.getElementById('wsScoreVal');
+  if (scoreEl) scoreEl.textContent = score;
+
+  const banner = document.getElementById('wsResultBanner');
+  if (banner) {
+    banner.innerHTML = `🎉 ${pct >= 80 ? `Awesome job, ${name}!` : `Worksheet checked, ${name}!`} &nbsp;|&nbsp; Score: <strong>${score} / ${total} (${pct}%)</strong> &nbsp;|&nbsp; All Hints &amp; Answers are now unlocked below!`;
+    banner.classList.remove('hidden');
+  }
+
+  const submitBar = document.getElementById('wsSubmitBar');
+  if (submitBar) submitBar.classList.add('hidden');
+
+  const keySec = document.getElementById('wsKeySection');
+  if (keySec) keySec.classList.remove('hidden');
+
+  if (pct >= 80) { playTone('fanfare'); launchConfetti(60); }
+  else { playTone('ok'); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // ───────────────────── PROGRESS & BADGES ─────────────────────
