@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maths Playground — Class 4 Practice (Decimals, Measurements &amp; Perimeter)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:ital,wght@1,800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- First-Time Welcome / Switch Kid Modal -->
+  <div id="welcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card bounce-in">
+      <div class="welcome-emoji">🎉</div>
+      <h2 id="welcomeTitle">Welcome to Maths Playground!</h2>
+      <p class="modal-sub">Class 4 Fun Practice &bull; Decimals, Measurements &amp; Perimeter</p>
+
+      <label for="kidNameInput" class="field-label">What is your name?</label>
+      <input type="text" id="kidNameInput" class="name-input" maxlength="24" placeholder="Enter your name" value="Vidvaan" autocomplete="off" />
+
+      <div class="field-label" style="margin-top:14px;">Pick your buddy!</div>
+      <div class="avatar-grid" id="avatarGrid">
+        <button type="button" class="avatar-btn selected" data-avatar="🦁">🦁</button>
+        <button type="button" class="avatar-btn" data-avatar="🚀">🚀</button>
+        <button type="button" class="avatar-btn" data-avatar="🐼">🐼</button>
+        <button type="button" class="avatar-btn" data-avatar="🦄">🦄</button>
+        <button type="button" class="avatar-btn" data-avatar="🦊">🦊</button>
+        <button type="button" class="avatar-btn" data-avatar="⚡">⚡</button>
+      </div>
+
+      <button type="button" id="saveKidBtn" class="btn btn-primary btn-lg btn-full" style="margin-top:18px;">
+        Let&rsquo;s Start Playing! ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Playful Header -->
+  <header class="top-header no-print">
+    <div class="container header-inner">
+      <button type="button" class="brand-btn" onclick="switchView('home')">
+        <span class="brand-icon">🧮</span>
+        <div>
+          <div class="brand-title">Maths Playground</div>
+          <div class="brand-sub">Class 4 &bull; CBSE / NCERT</div>
+        </div>
+      </button>
+
+      <div class="header-stats">
+        <button type="button" class="kid-pill" onclick="openWelcomeModal()" title="Switch Kid / Change Name">
+          <span id="hdrAvatar">🦁</span>
+          <span id="hdrKidName">Vidvaan</span>
+          <span class="kid-edit">✎</span>
+        </button>
+        <div class="stat-pill star-pill" title="Total Stars Earned">
+          <span>⭐</span> <strong id="hdrStars">0</strong>
+        </div>
+        <div class="stat-pill streak-pill" title="Current Streak">
+          <span>🔥</span> <strong id="hdrStreak">0</strong>
+        </div>
+        <button type="button" id="soundToggleBtn" class="icon-pill" onclick="toggleSound()" title="Mute / Unmute Sounds">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-bar" aria-label="Main navigation">
+      <div class="container nav-inner">
+        <button type="button" class="nav-tab active" data-view="home" onclick="switchView('home')">🏠 Home</button>
+        <button type="button" class="nav-tab" data-view="learn" onclick="switchView('learn')">🧪 Learn Lab</button>
+        <button type="button" class="nav-tab" data-view="quiz" onclick="switchView('quiz')">🎯 Practice Quiz</button>
+        <button type="button" class="nav-tab" data-view="worksheet" onclick="switchView('worksheet')">🖨️ Worksheet</button>
+        <button type="button" class="nav-tab" data-view="progress" onclick="switchView('progress')">🏆 Progress</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+
+    <!-- ══════════════ VIEW 1: HOME ══════════════ -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <div class="hero-badge">Class 4 Interactive Maths Fun</div>
+          <h1 id="heroGreeting">Hi Vidvaan! Ready to play with Maths? 🎉</h1>
+          <p>Fresh random questions every single time! Explore playful visual labs, test yourself without hints first, and learn step-by-step after checking your answer.</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-sun btn-lg" onclick="startQuizFromHome('mixed', 'easy', 10)">
+              🚀 Quick 10-Q Mixed Quiz
+            </button>
+            <button type="button" class="btn btn-white btn-lg" onclick="switchView('learn')">
+              🧪 Open Learn Lab
+            </button>
+          </div>
+        </div>
+        <div class="hero-mascot" aria-hidden="true">
+          <div class="mascot-bubble" id="heroAvatar">🦁</div>
+          <div class="mascot-tags">
+            <span>0.5</span><span>1 km</span><span>4×s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Difficulty & Question Count Selector -->
+      <div class="setup-bar card">
+        <div class="setup-group">
+          <span class="setup-label">Level:</span>
+          <div class="chip-row" id="homeDiffChips">
+            <button type="button" class="chip active" data-diff="easy">😊 Easy</button>
+            <button type="button" class="chip" data-diff="medium">😎 Medium</button>
+            <button type="button" class="chip" data-diff="challenge">🧠 Challenge</button>
+          </div>
+        </div>
+        <div class="setup-group">
+          <span class="setup-label">Questions:</span>
+          <div class="chip-row" id="homeCountChips">
+            <button type="button" class="chip active" data-count="10">10 Qs</button>
+            <button type="button" class="chip" data-count="15">15 Qs</button>
+            <button type="button" class="chip" data-count="20">20 Qs</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic Cards -->
+      <h2 class="section-heading">Choose a Topic to Practice</h2>
+      <div class="topic-grid">
+        <div class="topic-card topic-dec">
+          <div class="topic-icon">🔢</div>
+          <h3>Decimals</h3>
+          <p>Whole &amp; decimal parts, shaded 10×10 grids, tenths &amp; hundredths, fractions, and ×10 / ÷10 hops!</p>
+          <div class="topic-meta" id="homeAccDec">Accuracy: —</div>
+          <div class="topic-btns">
+            <button type="button" class="btn btn-dec" onclick="launchTopic('decimals')">Practice</button>
+            <button type="button" class="btn btn-ghost" onclick="openLab('decimals')">Learn Lab</button>
+          </div>
+        </div>
+
+        <div class="topic-card topic-meas">
+          <div class="topic-icon">📏</div>
+          <h3>Measurements</h3>
+          <p>Length (km, m, cm), Weight (kg, g), Capacity (L, mL), rulers, beakers &amp; real-life word problems!</p>
+          <div class="topic-meta" id="homeAccMeas">Accuracy: —</div>
+          <div class="topic-btns">
+            <button type="button" class="btn btn-meas" onclick="launchTopic('measurements')">Practice</button>
+            <button type="button" class="btn btn-ghost" onclick="openLab('measurements')">Learn Lab</button>
+          </div>
+        </div>
+
+        <div class="topic-card topic-peri">
+          <div class="topic-icon">📐</div>
+          <h3>Perimeter</h3>
+          <p>Squares, rectangles &amp; triangles with bright labeled shapes, garden fences &amp; missing sides!</p>
+          <div class="topic-meta" id="homeAccPeri">Accuracy: —</div>
+          <div class="topic-btns">
+            <button type="button" class="btn btn-peri" onclick="launchTopic('perimeter')">Practice</button>
+            <button type="button" class="btn btn-ghost" onclick="openLab('perimeter')">Learn Lab</button>
+          </div>
+        </div>
+
+        <div class="topic-card topic-mix">
+          <div class="topic-icon">🎲</div>
+          <h3>Mixed Challenge</h3>
+          <p>A fun surprise mix of all three topics — fresh numbers and diagrams every single round!</p>
+          <div class="topic-meta" id="homeMissedMeta">Mistake Bank: 0</div>
+          <div class="topic-btns">
+            <button type="button" class="btn btn-mix" onclick="launchTopic('mixed')">Start Mix</button>
+            <button type="button" class="btn btn-ghost" id="homeRetryBtn" onclick="startMistakeRetry()">Retry Mistakes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ VIEW 2: INTERACTIVE LEARN LAB ══════════════ -->
+    <section id="view-learn" class="view">
+      <div class="view-header">
+        <h2>🧪 Playful Learn Lab &amp; Formula Revision</h2>
+        <p>Touch, slide, and play to master the rules — no boring memorizing!</p>
+      </div>
+
+      <div class="lab-tabs">
+        <button type="button" class="lab-tab active" data-lab="decimals" onclick="switchLab('decimals')">🔢 Decimals Lab</button>
+        <button type="button" class="lab-tab" data-lab="measurements" onclick="switchLab('measurements')">📏 Measurements Lab</button>
+        <button type="button" class="lab-tab" data-lab="perimeter" onclick="switchLab('perimeter')">📐 Perimeter Lab</button>
+        <button type="button" class="lab-tab" data-lab="formulas" onclick="switchLab('formulas')">📘 Quick Formula Cards</button>
+      </div>
+
+      <!-- DECIMALS LAB -->
+      <div id="lab-decimals" class="lab-panel active">
+        <div class="card lab-card">
+          <h3>1. Whole Number Part vs. Decimal Part</h3>
+          <p class="muted">Type any number (like <code>23.45</code> or <code>7.8</code>) to see its Place-Value Houses!</p>
+          <div class="inline-controls">
+            <input type="number" step="0.01" min="0" max="999.99" id="pvInput" class="big-input" value="23.45" oninput="renderPlaceValue()" />
+            <button type="button" class="btn btn-ghost" onclick="setPvExample(14.7)">14.7</button>
+            <button type="button" class="btn btn-ghost" onclick="setPvExample(5.08)">5.08</button>
+            <button type="button" class="btn btn-ghost" onclick="setPvExample(126.39)">126.39</button>
+          </div>
+          <div id="pvDisplay" class="pv-houses"></div>
+          <div id="pvExplain" class="rule-banner"></div>
+        </div>
+
+        <div class="card lab-card">
+          <h3>2. ✨ Decimal-Point Hopper (Powers of 10!)</h3>
+          <p class="muted">Watch the red decimal point <strong>hop right</strong> when multiplying and <strong>hop left</strong> when dividing!</p>
+          <div class="inline-controls">
+            <label for="hopBaseInput" class="setup-label">Number:</label>
+            <input type="number" step="0.01" min="0" max="999.99" id="hopBaseInput" class="big-input" value="4.25" oninput="resetHopper()" />
+            <button type="button" class="btn btn-ghost" onclick="resetHopper()">↺ Reset</button>
+          </div>
+          <div class="hop-stage" id="hopStage"></div>
+          <div class="hop-btn-row">
+            <button type="button" class="btn btn-coral" onclick="hopDecimal(-2)">⬅⬅ ÷ 100 (2 Left)</button>
+            <button type="button" class="btn btn-coral" onclick="hopDecimal(-1)">⬅ ÷ 10 (1 Left)</button>
+            <button type="button" class="btn btn-dec" onclick="hopDecimal(1)">× 10 (1 Right) ➡</button>
+            <button type="button" class="btn btn-dec" onclick="hopDecimal(2)">× 100 (2 Right) ➡➡</button>
+          </div>
+          <div id="hopRuleMsg" class="rule-banner">Click any button above to make the decimal point jump!</div>
+        </div>
+
+        <div class="card lab-card">
+          <h3>3. 🎨 Paint a 10×10 Decimal Grid</h3>
+          <p class="muted">Click any square (or press +10 / +1) to see how hundredths and tenths look!</p>
+          <div class="grid-lab-layout">
+            <div id="paintGrid" class="paint-grid"></div>
+            <div class="paint-readout">
+              <div class="read-box">
+                <span class="read-lbl">Shaded Squares</span>
+                <strong id="pgCount">35</strong> / 100
+              </div>
+              <div class="read-box blue">
+                <span class="read-lbl">Decimal</span>
+                <strong id="pgDecimal">0.35</strong>
+              </div>
+              <div class="read-box green">
+                <span class="read-lbl">Fraction</span>
+                <strong id="pgFraction">35/100</strong>
+              </div>
+              <div class="read-btns">
+                <button type="button" class="btn btn-dec" onclick="adjustPaint(10)">+1 Tenth (10)</button>
+                <button type="button" class="btn btn-ghost" onclick="adjustPaint(1)">+1</button>
+                <button type="button" class="btn btn-ghost" onclick="adjustPaint(-10)">-10</button>
+                <button type="button" class="btn btn-coral" onclick="setPaint(0)">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEASUREMENTS LAB -->
+      <div id="lab-measurements" class="lab-panel">
+        <div class="card lab-card">
+          <h3>🪜 Playful Unit Conversion Staircase</h3>
+          <div class="unit-cat-row">
+            <button type="button" class="chip active" data-ucat="length" onclick="switchUnitCat('length')">📏 Length (km, m, cm)</button>
+            <button type="button" class="chip" data-ucat="weight" onclick="switchUnitCat('weight')">⚖️ Weight (kg, g)</button>
+            <button type="button" class="chip" data-ucat="capacity" onclick="switchUnitCat('capacity')">🥛 Capacity (L, mL)</button>
+          </div>
+          <div class="inline-controls" style="margin-top:14px;">
+            <label for="measValInput" class="setup-label">Value:</label>
+            <input type="number" step="0.1" min="0" max="50000" id="measValInput" class="big-input" value="2" oninput="renderUnitLab()" />
+            <select id="measFromUnit" class="big-select" onchange="renderUnitLab()"></select>
+            <span class="arrow-big">→</span>
+            <select id="measToUnit" class="big-select" onchange="renderUnitLab()"></select>
+          </div>
+          <div id="staircaseDisplay" class="staircase-wrap"></div>
+          <div id="measResultBanner" class="rule-banner"></div>
+        </div>
+
+        <div class="card lab-card">
+          <h3>🌍 Real-Life Size Helpers</h3>
+          <div class="real-grid">
+            <div class="real-card"><span>📎</span><strong>Paperclip / Nail</strong><small>≈ 1–3 cm</small></div>
+            <div class="real-card"><span>✏️</span><strong>New Pencil</strong><small>≈ 15 cm</small></div>
+            <div class="real-card"><span>🚪</span><strong>Classroom Door</strong><small>≈ 2 m tall</small></div>
+            <div class="real-card"><span>🛣️</span><strong>10-min Walk</strong><small>≈ 1 km (1000 m)</small></div>
+            <div class="real-card"><span>🥭</span><strong>Big Mango</strong><small>≈ 250 g</small></div>
+            <div class="real-card"><span>🍚</span><strong>Rice Packet</strong><small>1 kg = 1000 g</small></div>
+            <div class="real-card"><span>🥄</span><strong>Medicine Spoon</strong><small>≈ 5 mL</small></div>
+            <div class="real-card"><span>🧴</span><strong>Water Bottle</strong><small>1 L = 1000 mL</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERIMETER LAB -->
+      <div id="lab-perimeter" class="lab-panel">
+        <div class="card lab-card">
+          <h3>📐 Interactive Perimeter Builder (Slide to Resize!)</h3>
+          <div class="unit-cat-row">
+            <button type="button" class="chip active" data-pshape="rect" onclick="setPeriShape('rect')">▭ Rectangle</button>
+            <button type="button" class="chip" data-pshape="square" onclick="setPeriShape('square')">⬜ Square</button>
+            <button type="button" class="chip" data-pshape="triangle" onclick="setPeriShape('triangle')">△ Triangle</button>
+          </div>
+
+          <div class="peri-lab-layout">
+            <div class="peri-controls">
+              <div class="slider-group">
+                <label id="lblLen">Length (L): <strong id="valLen">6</strong> cm</label>
+                <input type="range" id="rngLen" min="1" max="12" value="6" oninput="renderPeriLab()" />
+              </div>
+              <div class="slider-group" id="grpBre">
+                <label id="lblBre">Breadth (B): <strong id="valBre">4</strong> cm</label>
+                <input type="range" id="rngBre" min="1" max="10" value="4" oninput="renderPeriLab()" />
+              </div>
+              <div class="slider-group hidden" id="grpSideC">
+                <label>Side C: <strong id="valSideC">5</strong> cm</label>
+                <input type="range" id="rngSideC" min="2" max="12" value="5" oninput="renderPeriLab()" />
+              </div>
+              <button type="button" class="btn btn-peri" onclick="animateBorderWalk()">🐜 Walk Around the Border!</button>
+              <div id="periFormulaBox" class="formula-live"></div>
+            </div>
+            <div class="peri-svg-stage" id="periSvgStage"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK FORMULA CARDS -->
+      <div id="lab-formulas" class="lab-panel">
+        <div class="formula-grid">
+          <div class="f-card f-dec">
+            <h4>🔢 Decimal Rules</h4>
+            <ul>
+              <li><strong>Whole part</strong> is LEFT of the dot (<code>.</code>)</li>
+              <li><strong>Decimal part</strong> is RIGHT of the dot</li>
+              <li>1st place right = <strong>Tenths</strong> (<code>÷10</code>)</li>
+              <li>2nd place right = <strong>Hundredths</strong> (<code>÷100</code>)</li>
+              <li><strong>× 10</strong> → hop dot <strong>1 step RIGHT</strong></li>
+              <li><strong>× 100</strong> → hop dot <strong>2 steps RIGHT</strong></li>
+              <li><strong>÷ 10</strong> → hop dot <strong>1 step LEFT</strong></li>
+              <li><strong>÷ 100</strong> → hop dot <strong>2 steps LEFT</strong></li>
+            </ul>
+          </div>
+          <div class="f-card f-meas">
+            <h4>📏 Measurement Conversions</h4>
+            <ul>
+              <li><code>1 km = 1000 m</code></li>
+              <li><code>1 m = 100 cm</code></li>
+              <li><code>1 cm = 10 mm</code></li>
+              <li><code>1 kg = 1000 g</code></li>
+              <li><code>1 L = 1000 mL</code></li>
+              <li><strong>Big → Small unit:</strong> MULTIPLY (×)</li>
+              <li><strong>Small → Big unit:</strong> DIVIDE (÷)</li>
+            </ul>
+          </div>
+          <div class="f-card f-peri">
+            <h4>📐 Perimeter Formulas</h4>
+            <ul>
+              <li><strong>Perimeter</strong> = total distance all around the boundary!</li>
+              <li><strong>Square:</strong> <code>4 × Side</code></li>
+              <li><strong>Rectangle:</strong> <code>2 × (Length + Breadth)</code></li>
+              <li><strong>Triangle:</strong> <code>Side A + Side B + Side C</code></li>
+              <li><strong>Any polygon:</strong> Add all outer sides together</li>
+              <li><strong>Missing side (Square):</strong> <code>Perimeter ÷ 4</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ VIEW 3: PRACTICE QUIZ ══════════════ -->
+    <section id="view-quiz" class="view">
+      <!-- Quiz Top Bar -->
+      <div class="quiz-topbar card">
+        <div class="quiz-meta-left">
+          <span class="badge-topic" id="quizTopicBadge">Mixed Quiz</span>
+          <span class="badge-diff" id="quizDiffBadge">Easy</span>
+        </div>
+        <div class="quiz-progress-wrap">
+          <div class="quiz-prog-track"><div class="quiz-prog-fill" id="quizProgFill"></div></div>
+          <span id="quizCounter">Q 1 / 10</span>
+        </div>
+        <div class="quiz-meta-right">
+          <span>Score: <strong id="quizScore">0</strong></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('home')">✖ Quit</button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="quizCard" class="card question-card">
+        <div class="q-type-tag" id="qTypeTag">Multiple Choice</div>
+        <h3 class="q-prompt" id="qPrompt">Loading question...</h3>
+        <div id="qVisual" class="q-visual"></div>
+
+        <!-- MCQ Options -->
+        <div id="qMcqWrap" class="mcq-grid hidden"></div>
+
+        <!-- Fill-in-the-blank -->
+        <form id="qInputForm" class="blank-form hidden" onsubmit="submitBlankAnswer(event)">
+          <div class="blank-row">
+            <input type="text" id="qBlankInput" class="blank-input" inputmode="decimal" placeholder="Type answer..." autocomplete="off" />
+            <span id="qUnitSuffix" class="unit-suffix"></span>
+          </div>
+          <button type="submit" id="qCheckBtn" class="btn btn-primary btn-lg">✅ Check Answer</button>
+        </form>
+
+        <!-- Post-Check Feedback & Step-by-Step Explanation (ONLY shown AFTER checking!) -->
+        <div id="qFeedback" class="feedback-box hidden">
+          <div class="fb-head" id="fbHead"></div>
+          <div class="fb-hint" id="fbHint"></div>
+          <div class="fb-steps" id="fbSteps"></div>
+          <div class="fb-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="fbLabBtn" onclick="jumpToRelevantLab()">🧪 Review in Learn Lab</button>
+            <button type="button" class="btn btn-sun btn-lg" id="qNextBtn" onclick="nextQuestion()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary -->
+      <div id="quizResultCard" class="card result-card hidden">
+        <div class="res-emoji" id="resEmoji">🏆</div>
+        <h2 id="resTitle">Awesome job, Vidvaan!</h2>
+        <div class="res-score-big"><span id="resScore">0</span> / <span id="resTotal">10</span></div>
+        <p id="resMsg" class="muted"></p>
+        <div class="res-stats-row">
+          <div class="res-pill">⭐ +<span id="resStars">0</span> Stars</div>
+          <div class="res-pill">🎯 <span id="resPct">0</span>% Accuracy</div>
+          <div class="res-pill">🔥 Best Streak: <span id="resStreak">0</span></div>
+        </div>
+        <div class="res-actions">
+          <button type="button" class="btn btn-coral btn-lg hidden" id="resRetryWrongBtn" onclick="retrySessionMistakes()">🔁 Retry Wrong Answers</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="playAgainSameSettings()">🎲 New Fresh Quiz</button>
+          <button type="button" class="btn btn-ghost btn-lg" onclick="switchView('home')">🏠 Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ VIEW 4: PRINTABLE WORKSHEET ══════════════ -->
+    <section id="view-worksheet" class="view">
+      <div class="card ws-controls no-print">
+        <h3>🖨️ 1-Click Printable Practice Worksheet</h3>
+        <div class="ws-form-row">
+          <select id="wsTopic" class="big-select">
+            <option value="mixed">Mixed (All 3 Topics)</option>
+            <option value="decimals">Decimals Only</option>
+            <option value="measurements">Measurements Only</option>
+            <option value="perimeter">Perimeter Only</option>
+          </select>
+          <select id="wsDiff" class="big-select">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="challenge">Challenge</option>
+          </select>
+          <select id="wsCount" class="big-select">
+            <option value="10">10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="20">20 Questions</option>
+          </select>
+          <button type="button" class="btn btn-primary" onclick="generateWorksheet()">🎲 Generate New</button>
+          <button type="button" class="btn btn-sun" onclick="window.print()">🖨️ Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div id="worksheetSheet" class="ws-sheet card"></div>
+    </section>
+
+    <!-- ══════════════ VIEW 5: PROGRESS & BADGES ══════════════ -->
+    <section id="view-progress" class="view">
+      <div class="view-header">
+        <h2 id="progHeading">🏆 Vidvaan&rsquo;s Progress &amp; Badges</h2>
+        <p>Saved safely in this browser — keep collecting stars and unlock every badge!</p>
+      </div>
+
+      <div class="prog-kpi-grid">
+        <div class="p-kpi"><span class="p-icon">⭐</span><strong id="prStars">0</strong><small>Total Stars</small></div>
+        <div class="p-kpi"><span class="p-icon">✅</span><strong id="prAnswered">0</strong><small>Questions Solved</small></div>
+        <div class="p-kpi"><span class="p-icon">🎯</span><strong id="prAcc">0%</strong><small>Overall Accuracy</small></div>
+        <div class="p-kpi"><span class="p-icon">🔥</span><strong id="prBestStreak">0</strong><small>Best Streak</small></div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Topic Mastery</h3>
+        <div id="topicMasteryBars" class="mastery-list"></div>
+      </div>
+
+      <div class="card">
+        <h3>🎖️ Sticker Badges</h3>
+        <div id="badgesGrid" class="badges-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="hist-head">
+          <h3>📅 Recent Quiz History</h3>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearProgressConfirm()">Reset Progress</button>
+        </div>
+        <div class="table-wrap">
+          <table class="hist-table">
+            <thead>
+              <tr><th>Date</th><th>Player</th><th>Topic</th><th>Level</th><th>Score</th><th>Accuracy</th></tr>
+            </thead>
+            <tbody id="histTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Playful Footer with AKS Creator Monogram -->
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div class="footer-note">Made with ❤️ for curious Class 4 learners &bull; 100% Free &amp; Kid-Friendly</div>
+      <span class="aks-creator-badge" data-tooltip="Designed &amp; Built by Atul Kumar Sharma" title="Designed &amp; Built by Atul Kumar Sharma" aria-label="Designed &amp; Built by Atul Kumar Sharma">AKS</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
