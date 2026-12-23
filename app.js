@@ -805,11 +805,30 @@ function generateQuestionSet(topic, diff, count) {
 
 // ───────────────────── NAVIGATION & PROFILE ─────────────────────
 function switchView(view) {
+  if (view === 'quiz' && (!quiz.questions || quiz.questions.length === 0)) {
+    quiz = {
+      topic: 'mixed',
+      diff: homeDiff,
+      questions: generateQuestionSet('mixed', homeDiff, homeCount),
+      idx: 0,
+      score: 0,
+      sessionStreak: 0,
+      sessionBestStreak: 0,
+      wrongQuestions: [],
+      answered: false,
+      isRetry: false
+    };
+    document.getElementById('quizCard').classList.remove('hidden');
+    document.getElementById('quizResultCard').classList.add('hidden');
+    document.getElementById('quizTopicBadge').textContent = '🎲 Mixed Quiz';
+    document.getElementById('quizDiffBadge').textContent = quiz.diff;
+    renderCurrentQuestion();
+  }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
   const el = document.getElementById(`view-${view}`);
   if (el) el.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0 });
   if (view === 'progress') renderProgress();
   if (view === 'worksheet' && !document.getElementById('worksheetSheet').innerHTML.trim()) generateWorksheet();
   if (view === 'home') refreshHeaderAndHome();
